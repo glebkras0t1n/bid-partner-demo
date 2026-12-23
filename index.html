@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lincoln Elementary School - Bids</title>
+<script type="importmap">{"imports":{"@nuancelabs/js-sdk":"https://esm.sh/@nuancelabs/js-sdk@0.44.0"}}</script>
+<style>
+:root{--ink:#1c2420;--soft:#5d6962;--line:#dbe1dc;--bg:#f3f5f2;--card:#fff;--accent:#1f5c43;--accent-ink:#fff;--mark:#e8f1ea;--warn:#9a4a12}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Avenir Next","Segoe UI",system-ui,sans-serif}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 16px}
+button:focus-visible,input:focus-visible{outline:3px solid #8fbfa5;outline-offset:2px}
+button.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+button:disabled{opacity:.55;cursor:default}
+main{max-width:1280px;margin:0 auto;padding:32px 28px 60px;display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+body.in-call main{grid-template-columns:minmax(0,1fr) 420px;align-items:start}
+header{display:flex;gap:20px;justify-content:space-between;align-items:flex-end;flex-wrap:wrap}
+h1{font-size:30px;line-height:1.15;margin:0 0 6px;letter-spacing:-.01em}
+h2{font-size:17px;margin:0 0 12px}
+p{margin:0}.soft{color:var(--soft)}
+section{margin-top:30px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:11px 16px;border-top:1px solid var(--line)}
+thead th{border-top:0;font-weight:500;color:var(--soft);font-size:13px}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.none{color:var(--warn);font-weight:600}
+dl{margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+dl div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+dl div.filled{background:var(--mark);border-color:#b9d3c2}
+dt{font-size:13px;color:var(--soft)}dd{margin:2px 0 0;font-weight:600;overflow-wrap:anywhere}
+div:not(.filled)>dd{font-weight:400;color:var(--soft)}
+tr.off td{color:var(--soft);text-decoration:line-through}tr.off td:first-child{text-decoration:none}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap}
+aside{position:sticky;top:24px;background:#17201b;color:#eef3ef;border-radius:14px;overflow:hidden}
+.stage{aspect-ratio:1;background:#0e1411;display:grid;place-items:center;position:relative}
+.stage video{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+.stage p{padding:0 32px;text-align:center;color:#b9c7be}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;gap:10px}
+.bar button{background:#2a3630;border-color:#3b4a42;color:#eef3ef;padding:7px 13px}
+.bar .soft{color:#a9b8af;font-size:13px}
+#log{height:180px;overflow:auto;padding:0 16px 16px;font-size:14px;color:#cfdad3}
+#log p{margin-top:8px}#log b{color:#fff}
+@media(max-width:960px){body.in-call main{grid-template-columns:minmax(0,1fr)}aside{position:static;order:-1}}
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <header>
+      <div><h1>Lincoln Elementary School</h1>
+      <p class="soft">New construction in Sacramento, CA. 84,000 sq ft. Bids due January 22, 2027.</p></div>
+      <button class="main" id="start">Meet your Bid Management Partner</button>
+    </header>
+    <section id="list" hidden>
+      <h2>Subcontractors to invite</h2>
+      <div class="row"><p id="count" class="soft" role="status"></p><button class="main" id="approve">Approve and start outreach</button></div>
+      <table><thead><tr><th>Invite</th><th>Company</th><th>Bid package</th><th>Why them</th><th class="num">Usual response rate</th></tr></thead><tbody id="subs"></tbody></table>
+    </section>
+    <section id="brief-section" hidden><h2>Project brief</h2><dl id="brief"></dl></section>
+    <section><h2>Bid packages</h2>
+      <table><thead><tr><th>Package</th><th class="num">Bids in</th><th class="num">Target</th></tr></thead><tbody id="packages"></tbody></table>
+    </section>
+  </div>
+  <aside id="call" hidden aria-label="Call with Mira">
+    <div class="stage"><p id="status" role="status"></p><video id="video" autoplay playsinline hidden></video></div>
+    <audio id="audio" autoplay></audio>
+    <div class="bar"><div><b>Mira</b><br><span class="soft">AI Bid Management Partner</span></div><div><button id="mute">Mute</button> <button id="hangup">Hang up</button></div></div>
+    <div id="log" aria-label="Transcript"></div>
+  </aside>
+</main>
+<script type="module" src="/page.js"></script>
+</body>
+</html>

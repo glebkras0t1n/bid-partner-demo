@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: bid-partner-demo
+    runtime: node
+    plan: free
+    buildCommand: "true"
+    startCommand: node server.mjs
+    healthCheckPath: /healthz
+    envVars:
+      - key: NUANCE_API_KEY
+        sync: false
+      - key: DEMO_PASSWORD
+        sync: false
