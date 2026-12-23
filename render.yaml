@@ -9,5 +9,7 @@ services:
     envVars:
       - key: NUANCE_API_KEY
         sync: false
+      - key: ANAM_API_KEY
+        sync: false
       - key: DEMO_PASSWORD
         sync: false

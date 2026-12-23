@@ -1,10 +1,10 @@
-// Serves the demo page and gets it Nuance session tokens. The API key stays here.
-// Put the key in .env next to this file. Run: node server.mjs
+// Serves the demo page and gets it Nuance or Anam session tokens. The API keys stay here.
+// Put the keys in .env next to this file. Run: node server.mjs
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { parseEnv } from "node:util";
-import { SYSTEM_PROMPT, TOOLS, TOOL_INSTRUCTIONS } from "./agent.mjs";
+import { anamPersona, SYSTEM_PROMPT, TOOLS, TOOL_INSTRUCTIONS } from "./agent.mjs";
 
 const PORT = Number(process.env.PORT ?? 4317);
 // Render sets RENDER. Off this computer the page needs a password, because every call costs money.
@@ -30,16 +30,17 @@ const FILES = {
 };
 
 /** Read on each call, so a new key works without a restart. */
-async function apiKey() {
+async function settings() {
   const file = await readFile(new URL(".env", import.meta.url), "utf8").catch(() => "");
-  return parseEnv(file).NUANCE_API_KEY || process.env.NUANCE_API_KEY;
+  const set = Object.entries(parseEnv(file)).filter(([, value]) => value);
+  return { ...process.env, ...Object.fromEntries(set) };
 }
 
-async function sessionToken(key) {
+async function nuanceToken(env) {
   const response = await fetch("https://api.nuancelabs.ai/session-tokens", {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${key}`,
+      Authorization: `Bearer ${env.NUANCE_API_KEY}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
@@ -61,6 +62,23 @@ async function sessionToken(key) {
   return token;
 }
 
+async function anamToken(env) {
+  const response = await fetch("https://api.anam.ai/v1/auth/session-token", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env.ANAM_API_KEY}`, "Content-Type": "application/json" },
+    // The SDK may retry a failed start up to 3 times with the same token.
+    body: JSON.stringify({ personaConfig: anamPersona(env), maxSessions: 3, expiresInSeconds: 300 }),
+  });
+  const body = await response.text();
+  if (!response.ok) throw new Error(`Anam answered ${response.status}: ${body}`);
+  return JSON.parse(body).sessionToken;
+}
+
+const PARTNERS = {
+  mira: { key: "NUANCE_API_KEY", token: nuanceToken },
+  cara: { key: "ANAM_API_KEY", token: anamToken },
+};
+
 createServer(async (request, response) => {
   const path = new URL(request.url, "http://localhost").pathname;
   if (path === "/healthz") {
@@ -71,18 +89,28 @@ createServer(async (request, response) => {
     response.writeHead(401, { "WWW-Authenticate": 'Basic realm="Demo"' }).end("Password needed");
     return;
   }
-  if (request.method === "POST" && path === "/api/nuance-token") {
-    const key = await apiKey();
-    if (!key) {
-      response.writeHead(503).end("No API key yet. Add NUANCE_API_KEY to the .env file and call again.");
+  if (request.method === "GET" && path === "/api/partners") {
+    const env = await settings();
+    const ready = Object.entries(PARTNERS).map(([id, { key }]) => [id, Boolean(env[key])]);
+    response
+      .writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" })
+      .end(JSON.stringify(Object.fromEntries(ready)));
+    return;
+  }
+  const id = path.startsWith("/api/token/") ? path.slice("/api/token/".length) : "";
+  const partner = Object.hasOwn(PARTNERS, id) && PARTNERS[id];
+  if (request.method === "POST" && partner) {
+    const env = await settings();
+    if (!env[partner.key]) {
+      response.writeHead(503).end(`No API key yet. Set ${partner.key} and call again.`);
       return;
     }
     try {
-      const token = await sessionToken(key);
+      const token = await partner.token(env);
       response.writeHead(200, { "Content-Type": "application/json" }).end(JSON.stringify({ token }));
     } catch (error) {
       console.error(error.message);
-      response.writeHead(502).end("Nuance refused the call. The reason is in the server's terminal.");
+      response.writeHead(502).end("The call was refused. The reason is in the server's log.");
     }
     return;
   }

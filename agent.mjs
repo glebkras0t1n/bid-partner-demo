@@ -92,3 +92,35 @@ export const TOOL_INSTRUCTIONS =
   "Use prepare_subcontractor_list once the user agrees to the plan, then give only the totals and the one thing worth noticing. " +
   "Use set_subcontractor_included for changes to the list. " +
   "Use start_outreach only after the user approves the list. Answer in one or two short spoken sentences.";
+
+// ---------- The same colleague on Anam, as Cara ----------
+// Mira's prompt above stays word for word as Nuance approved it.
+const ANAM_PROMPT =
+  SYSTEM_PROMPT.replaceAll("Mira", "Cara")
+    .replaceAll("your backend confirms", "your tools confirm")
+    .replaceAll("your backend", "your tools") +
+  `\n\n===Tools===\n${TOOL_INSTRUCTIONS} You have already said your opening line, so don't introduce yourself again.`;
+
+/** What Anam needs to start a call. The avatar and voice can be changed in the environment. */
+export function anamPersona(env) {
+  return {
+    name: "Cara",
+    avatarId: env.ANAM_AVATAR_ID || "071b0286-4cce-4808-bee2-e642f1062de3",
+    avatarModel: "cara-4.1-express",
+    voiceId: env.ANAM_VOICE_ID || "de23e340-1416-4dd8-977d-065a7ca11697",
+    // GPT-6 Luna: Anam's pick for detailed instructions and reliable tool calls.
+    llmId: "661ce597-279d-46a3-bfd9-19d2d8bac757",
+    systemPrompt: ANAM_PROMPT,
+    initialMessage:
+      "Hi! I'm Cara, your Bid Management Partner. I'm here to help you get more bids from subcontractors. " +
+      "I see you're working on the school project, and I've already been through the basics. " +
+      "I'd just like to check a few details. First, it's a public project, right?",
+    tools: TOOLS.map(({ name, description, parameters }) => ({
+      type: "client",
+      name,
+      description,
+      parameters,
+      awaitResult: true,
+    })),
+  };
+}
