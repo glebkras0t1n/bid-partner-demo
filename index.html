@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lincoln Elementary School - Bids</title>
-<script type="importmap">{"imports":{"@nuancelabs/js-sdk":"https://esm.sh/@nuancelabs/js-sdk@0.44.0","@anam-ai/js-sdk":"https://esm.sh/@anam-ai/js-sdk@4.31.0"}}</script>
+<script type="importmap">{"imports":{"@nuancelabs/js-sdk":"https://esm.sh/@nuancelabs/js-sdk@0.44.0","@anam-ai/js-sdk":"https://esm.sh/@anam-ai/js-sdk@4.31.0","pdfjs-dist":"https://cdn.jsdelivr.net/npm/pdfjs-dist@6.5.438/build/pdf.min.mjs","mammoth":"https://esm.sh/mammoth@1.13.1"}}</script>
 <style>
 :root{--ink:#1c2420;--soft:#5d6962;--line:#dbe1dc;--bg:#f3f5f2;--card:#fff;--accent:#1f5c43;--accent-ink:#fff;--mark:#e8f1ea;--warn:#9a4a12}
 *{box-sizing:border-box}[hidden]{display:none!important}
@@ -39,6 +39,11 @@ dl div.filled{background:var(--mark);border-color:#b9d3c2}
 dt{font-size:13px;color:var(--soft)}dd{margin:2px 0 0;font-weight:600;overflow-wrap:anywhere}
 div:not(.filled)>dd{font-weight:400;color:var(--soft)}
 tr.off td{color:var(--soft);text-decoration:line-through}tr.off td:first-child{text-decoration:none}
+dd small{display:block;font-weight:400;color:var(--soft)}dl div.found{border-style:dashed;border-color:var(--accent)}
+.drop{background:var(--card);border:2px dashed #a9bdb0;border-radius:12px;padding:22px;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.drop.over{background:var(--mark);border-color:var(--accent)}.drop b{display:block}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}.pick{display:flex;gap:10px;flex-wrap:wrap}
+#docs-status{margin-top:10px}#docs-status:empty{display:none}#docs-status.bad{color:var(--warn)}
 .row{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap}
 aside{position:sticky;top:24px;background:#17201b;color:#eef3ef;border-radius:14px;overflow:hidden}
 .stage{aspect-ratio:1;background:#0e1411;display:grid;place-items:center;position:relative}
@@ -67,6 +72,14 @@ aside{position:sticky;top:24px;background:#17201b;color:#eef3ef;border-radius:14
         <button class="main" id="start">Meet your Bid Management Partner</button>
       </div>
     </header>
+    <section id="docs" hidden>
+      <h2>Project documents</h2>
+      <div class="drop" id="drop">
+        <div><b>Drop the project manual, invitation to bid or specs here</b><span class="soft">PDF, Word or text. Your partner reads them and tells you what they found.</span></div>
+        <div class="pick"><input type="file" id="files" multiple accept=".pdf,.docx,.txt,.md" tabindex="-1" aria-hidden="true"><button class="main" id="choose">Choose files</button><button id="sample">Use the sample manual</button></div>
+      </div>
+      <p id="docs-status" class="soft" role="status"></p>
+    </section>
     <section id="list" hidden>
       <h2>Subcontractors to invite</h2>
       <div class="row"><p id="count" class="soft" role="status"></p><button class="main" id="approve">Approve and start outreach</button></div>

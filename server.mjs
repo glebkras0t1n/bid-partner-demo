@@ -27,6 +27,8 @@ const FILES = {
   "/": ["index.html", "text/html; charset=utf-8"],
   "/page.js": ["page.js", "text/javascript; charset=utf-8"],
   "/data.js": ["data.js", "text/javascript; charset=utf-8"],
+  "/docs.js": ["docs.js", "text/javascript; charset=utf-8"],
+  "/sample-project-manual.pdf": ["sample-project-manual.pdf", "application/pdf"],
 };
 
 /** Read on each call, so a new key works without a restart. */

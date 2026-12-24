@@ -28,6 +28,8 @@ export const SUBS = [
 ];
 
 export const BRIEF = [
+  ["project", "Project"],
+  ["schedule", "Key dates"],
   ["ownership", "Public or private"],
   ["prevailing_wage", "Prevailing wage"],
   ["stories", "Stories"],
